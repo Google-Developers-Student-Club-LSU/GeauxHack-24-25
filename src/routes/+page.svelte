@@ -81,16 +81,56 @@
 		{ name: 'Keep building', detail: 'Services + credits' }
 	];
 
+	interface Judge {
+		name: string;
+		image: string;
+		virtual?: boolean;
+	}
+
+	interface JudgeBracket {
+		name: string;
+		judges: Judge[];
+	}
+
+	const judgeBrackets: JudgeBracket[] = [
+		{
+			name: 'Beginner',
+			judges: [
+				{ name: 'John Luke Denny', image: '/judges/John-Luke-Denny.png' },
+				{ name: 'Sindhu Bhoopalam Dinesh', image: '/judges/Sidhu-Dinesh.png', virtual: true },
+				{ name: 'Dwijen Kirtania', image: '/judges/Dwijen-Kirtania.png', virtual: true }
+			]
+		},
+		{
+			name: 'Intermediate',
+			judges: [
+				{ name: 'Sharath Kampili', image: '/judges/Sharath-Kampili.png', virtual: true },
+				{ name: 'Dr. Sayak Roy', image: '/judges/Sayak-Roy.png' },
+				{ name: 'Dr. Daniel Donze', image: '/judges/Daniel-Donze.png' }
+			]
+		},
+		{
+			name: 'Advanced',
+			judges: [
+				{ name: 'Keith Mills', image: '/judges/Keith-Mills.png' },
+				{ name: 'Tom Kusliki', image: '/judges/Tom-Kusliki.png' },
+				{ name: 'Alexander Adams', image: '/judges/Alexander-Adams.png' },
+				{ name: 'Catherine Ganduri', image: '/judges/Catherine-Ganduri.png', virtual: true }
+			]
+		}
+	];
+
 	const footerLinks = [
 		{ label: 'About', href: '#about' },
 		{ label: 'Prizes', href: '#prizes' },
+		{ label: 'Judges', href: '#judges' },
 		{ label: 'Partners', href: '#partners' },
 		{ label: 'Location', href: '#location' },
+		{ label: 'Resources', href: '/resources' },
 		{ label: 'FAQ', href: '#faq' }
 	];
 
 	const HACKATHON_START = new Date('2026-10-23T18:00:00-05:00');
-	const FORM_URL = 'https://forms.gle/1nrUX5biKEEkatmx8';
 	const MAP_URL =
 		'https://www.google.com/maps?q=Patrick+F.+Taylor+Hall,+Baton+Rouge,+LA&output=embed';
 
@@ -236,7 +276,7 @@
 	/>
 </svelte:head>
 
-<main bind:this={spaceScene} class="relative bg-slate text-sand">
+<main id="main-content" bind:this={spaceScene} class="relative bg-slate text-sand">
 	<div class="space-object star-field" data-parallax="0.15" aria-hidden="true"></div>
 	<div class="space-object planet planet-one" data-parallax="0.55" aria-hidden="true"></div>
 	<div class="space-object planet planet-two" data-parallax="0.35" aria-hidden="true"></div>
@@ -272,13 +312,9 @@
 							<span class="chip border-sand/20 text-sand/65">October 23–25 · LSU</span>
 						</div>
 						<div class="mt-6 flex flex-wrap items-center justify-center gap-4 xl:justify-start">
-							<a
-								use:pulse
-								href={FORM_URL}
-								target="_blank"
-								rel="noreferrer"
-								class="button-primary font-display">Apply now <span>↗</span></a
-							>
+							<button type="button" disabled class="button-primary button-disabled font-display">
+								Applications closed
+							</button>
 							<a use:pulse href="#about" class="button-secondary font-display">Explore the event</a>
 						</div>
 						<dl
@@ -388,11 +424,53 @@
 		</div>
 	</section>
 
+	<section id="judges" class="section-shell border-y border-sand/10 bg-slate/70">
+		<div class="shell">
+			<div class="section-heading">
+				<div use:reveal>
+					<p class="eyebrow">03 / Judges</p>
+					<h2 class="section-title mt-4">Meet the judges.</h2>
+				</div>
+			</div>
+
+			<div class="section-body space-y-10">
+				{#each judgeBrackets as bracket, bracketIndex (bracket.name)}
+					<section aria-labelledby={`judge-bracket-${bracketIndex}`}>
+						<h3 id={`judge-bracket-${bracketIndex}`} class="group-label judge-bracket-heading">
+							{bracket.name} bracket
+						</h3>
+						<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+							{#each bracket.judges as judge, judgeIndex (judge.name)}
+								<article use:reveal={{ delay: judgeIndex * 70 }} class="judge-profile">
+									{#if judge.image}
+										<img
+											src={judge.image}
+											alt={judge.name}
+											width="200"
+											height="200"
+											loading="lazy"
+										/>
+									{:else}
+										<div class="judge-image-placeholder" aria-hidden="true">✦</div>
+									{/if}
+									<p class="mt-4 font-display text-lg font-semibold text-sand">{judge.name}</p>
+									{#if judge.virtual}
+										<p class="mt-1 font-mono-retro text-xs text-sand/50">Virtual</p>
+									{/if}
+								</article>
+							{/each}
+						</div>
+					</section>
+				{/each}
+			</div>
+		</div>
+	</section>
+
 	<section id="partners" class="section-shell border-y border-sand/10 bg-slate/70">
 		<div class="shell">
 			<div class="section-heading">
 				<div use:reveal>
-					<p class="eyebrow">03 / the people behind it</p>
+					<p class="eyebrow">04 / the people behind it</p>
 					<h2 class="section-title mt-4">Backed by<br /><span>builders.</span></h2>
 				</div>
 				<p use:reveal={{ delay: 100 }} class="max-w-xl text-lg leading-relaxed text-sand/70">
@@ -449,7 +527,7 @@
 	<section id="location" class="section-shell border-y border-sand/10 bg-crimson/10">
 		<div class="shell section-heading">
 			<div use:reveal>
-				<p class="eyebrow">04 / find us</p>
+				<p class="eyebrow">05 / find us</p>
 				<h2 class="section-title mt-4">Meet us<br /><span>at PFT.</span></h2>
 				<p class="mt-6 max-w-md leading-relaxed text-sand/70">
 					The event will take place at Patrick F. Taylor Hall (PFT) on LSU's campus in Baton Rouge,
@@ -478,7 +556,7 @@
 	<section id="faq" class="section-shell">
 		<div class="shell section-heading">
 			<div use:reveal>
-				<p class="eyebrow">05 / no silly questions</p>
+				<p class="eyebrow">06 / no silly questions</p>
 				<h2 class="section-title mt-4">Good to<br /><span>know.</span></h2>
 			</div>
 			<div class="space-y-3">
@@ -530,13 +608,9 @@
 					>
 				{/each}
 			</nav>
-			<a
-				use:pulse
-				href={FORM_URL}
-				target="_blank"
-				rel="noreferrer"
-				class="button-primary self-start font-display">Apply now <span>↗</span></a
-			>
+			<button type="button" disabled class="button-primary button-disabled self-start font-display">
+				Applications closed
+			</button>
 		</div>
 		<div class="shell mt-10 border-t border-sand/10 pt-5">
 			<p class="font-mono-retro text-[0.6rem] tracking-[0.22em] text-sand/45 uppercase">
